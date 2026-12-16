@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ECMO Support v62</title>
+  <title>ECMO Support v63</title>
   <style>
     :root {
       --accent: #f1c40f;
@@ -95,16 +95,155 @@
       .btn-print { display: none; }
       .dashboard-main, .dashboard-sub { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
+
+    /* ===== v63: 安全チェック／O2ボンベ タブ（.sx 内に閉じたスタイル） ===== */
+    [hidden] { display: none !important; }
+    body { padding-bottom: 64px; }
+    .tabbar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; background: rgba(255,255,255,0.97); border-top: 1px solid #d5dde6; z-index: 30; }
+    .tabbar .inner { width: 100%; max-width: 480px; display: flex; }
+    .tabbar button { flex: 1; background: none; border: none; padding: 7px 2px 10px; font-size: 0.64rem; color: #8a97a6; cursor: pointer; font-family: inherit; }
+    .tabbar button .ti { font-size: 1.2rem; display: block; line-height: 1.3; }
+    .tabbar button.on { color: var(--header-bg); font-weight: bold; }
+
+    .sx {
+      --accent: #1a5276; --accent-soft: #e6eef5; --surface: #fff; --surface-2: #f3f6fa;
+      --border: rgba(18,38,63,0.14); --text: #1f2d3d; --text-dim: #566575; --muted: #8a97a6;
+      --green: #0a8f6b; --yellow: #a9791f; --red: #d63a45; --gold: #b0740f; --tint: rgba(18,38,63,0.05);
+      background: #f0f2f5; color: var(--text); padding-bottom: 8px; flex: 1;
+    }
+    .sx .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 13px 14px; margin: 12px 12px 0; }
+    .sx .card-title { font-size: 0.74rem; font-weight: bold; color: var(--accent); margin-bottom: 10px; }
+    .sx .card-note { font-size: 0.66rem; color: var(--text-dim); line-height: 1.6; margin-top: 9px; }
+    .sx .card-note b { color: #b5341f; }
+    .sx .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .sx .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
+    .sx .field label { font-size: 0.66rem; color: var(--text-dim); margin-bottom: 4px; }
+    .sx .field input, .sx .field select { font-size: 0.92rem; border-color: var(--border); border-radius: 7px; }
+    .sx .field .hint { font-size: 0.6rem; color: var(--muted); margin-top: 3px; }
+    .sx .btn { background: var(--accent); color: #fff; border: none; padding: 10px 14px; border-radius: 7px; font-weight: bold; font-size: 0.82rem; cursor: pointer; font-family: inherit; }
+    .sx .btn-ghost, .sx-modal .btn-ghost { background: #fff; color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 7px; font-size: 0.78rem; cursor: pointer; font-family: inherit; }
+    .sx .btn-sm { padding: 5px 9px; font-size: 0.72rem; }
+    .sx .btn-danger { color: var(--red); }
+    .sx .btn-row, .sx-modal .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sx .chips, .sx-modal .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .sx .chip, .sx-modal .chip { font-size: 0.72rem; padding: 6px 11px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim); cursor: pointer; white-space: nowrap; }
+    .sx .chip.on, .sx-modal .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: bold; }
+    .sx .mode-toggle, .sx-modal .mode-toggle { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 4px; }
+    .sx .mode-toggle button, .sx-modal .mode-toggle button { flex: 1; padding: 9px 0; background: #fff; color: var(--text-dim); border: none; font-size: 0.8rem; font-weight: bold; cursor: pointer; font-family: inherit; }
+    .sx .mode-toggle button.on, .sx-modal .mode-toggle button.on { background: var(--accent); color: #fff; }
+    .sx .banner { border-radius: 12px; margin: 12px 12px 0; padding: 13px 14px; text-align: center; border: 1px solid var(--border); }
+    .sx .banner.green  { background: rgba(10,143,107,0.12); border-color: rgba(10,143,107,0.45); }
+    .sx .banner.yellow { background: rgba(169,121,31,0.13); border-color: rgba(169,121,31,0.45); }
+    .sx .banner.red    { background: rgba(214,58,69,0.11); border-color: rgba(214,58,69,0.45); }
+    .sx .banner.none   { background: var(--surface-2); }
+    .sx .banner .icon { font-size: 1.8rem; line-height: 1; }
+    .sx .banner .txt  { font-size: 1rem; font-weight: bold; margin-top: 3px; }
+    .sx .banner .sub  { font-size: 0.68rem; color: var(--text-dim); margin-top: 3px; }
+    .sx .kv { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 0.78rem; }
+    .sx .kv + .kv { border-top: 1px solid var(--border); }
+    .sx .kv .k { color: var(--text-dim); }
+    .sx .kv .v { font-weight: bold; text-align: right; }
+    .sx .tbox { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; text-align: center; }
+    .sx .tbox > div { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 4px; }
+    .sx .lbl-mini { font-size: 0.6rem; color: var(--text-dim); margin-bottom: 3px; }
+    .sx .val-md { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .sx .c-green { color: var(--green) !important; } .sx .c-yellow { color: var(--yellow) !important; }
+    .sx .c-red { color: var(--red) !important; } .sx .c-dim { color: var(--muted) !important; }
+    .sx .blink { animation: blinker 1.2s linear infinite; }
+    .sx .log-list { display: flex; flex-direction: column; gap: 8px; }
+    .sx .log-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; }
+    .sx .log-item .row1 { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--text-dim); gap: 6px; }
+    .sx .log-item .vals { font-size: 0.75rem; margin-top: 5px; line-height: 1.7; }
+    .sx .log-item .vals b { color: var(--accent); }
+    .sx .log-empty { font-size: 0.75rem; color: var(--muted); text-align: center; padding: 18px 0; }
+    .sx .disclaimer { font-size: 0.62rem; color: var(--text-dim); padding: 16px 16px 20px; line-height: 1.7; }
+    .sx .disclaimer b { color: #b5341f; }
+
+    .sx .phase-chips { display: flex; flex-wrap: nowrap; overflow-x: auto; padding: 12px 12px 2px; scrollbar-width: none; }
+    .sx .phase-chips::-webkit-scrollbar { display: none; }
+    .sx .phase-chips .chip .cnt { font-size: 0.6rem; opacity: .8; margin-left: 3px; }
+    .sx .prog { display: flex; gap: 8px; align-items: center; font-size: 0.7rem; color: var(--text-dim); margin-bottom: 10px; }
+    .sx .prog .bar { flex: 1; height: 7px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 99px; overflow: hidden; }
+    .sx .prog .bar i { display: block; height: 100%; background: var(--green); }
+    .sx .item { display: flex; gap: 9px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--border); }
+    .sx .item:first-of-type { border-top: none; }
+    .sx .item .no { flex: 0 0 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 0.7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+    .sx .item .body { flex: 1; min-width: 0; }
+    .sx .item .tx { font-size: 0.8rem; line-height: 1.55; }
+    .sx .item.done .tx { color: var(--text-dim); }
+    .sx .item .tags { margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+    .sx .tag-must { font-size: 0.58rem; font-weight: bold; padding: 1px 6px; border-radius: 4px; background: var(--header-bg); color: #fff; }
+    .sx .tag-rec  { font-size: 0.58rem; font-weight: bold; padding: 1px 6px; border-radius: 4px; background: var(--surface-2); color: var(--text-dim); border: 1px solid var(--border); }
+    .sx .tag-new  { font-size: 0.58rem; font-weight: bold; padding: 1px 6px; border-radius: 4px; background: rgba(214,58,69,0.1); color: var(--red); border: 1px solid rgba(214,58,69,0.35); }
+    .sx .tag-own  { font-size: 0.58rem; font-weight: bold; padding: 1px 6px; border-radius: 4px; background: rgba(176,116,15,0.12); color: var(--gold); }
+    .sx .hint-btn { font-size: 0.62rem; color: var(--accent); background: none; border: none; cursor: pointer; padding: 0; font-family: inherit; }
+    .sx .hint { font-size: 0.68rem; color: var(--text-dim); background: var(--surface-2); border-radius: 6px; padding: 7px 9px; margin-top: 6px; line-height: 1.6; }
+    .sx .note-in { margin-top: 6px; padding: 6px 8px; font-size: 0.74rem; border-color: var(--border); }
+    .sx .ck { display: flex; flex-direction: column; gap: 5px; flex: 0 0 auto; }
+    .sx .ck button { width: 52px; padding: 7px 0; border-radius: 7px; border: 1px solid var(--border); background: #fff; font-size: 0.7rem; font-weight: bold; color: var(--muted); cursor: pointer; font-family: inherit; }
+    .sx .ck button.ok.on { background: var(--green); border-color: var(--green); color: #fff; }
+    .sx .ck button.na.on { background: var(--muted); border-color: var(--muted); color: #fff; }
+    .sx .del-own { font-size: 0.6rem; color: var(--red); background: none; border: none; cursor: pointer; font-family: inherit; }
+    .sx .add-row { display: flex; gap: 6px; margin-top: 10px; }
+    .sx .add-row input { flex: 1; padding: 8px; font-size: 0.8rem; border-color: var(--border); }
+    .sx .flowbox { margin-top: 7px; background: #eef4fa; border: 1px solid #c9d9ea; border-radius: 8px; padding: 8px 10px; font-size: 0.72rem; line-height: 1.7; }
+    .sx .flowbox b { color: var(--accent); font-size: 0.86rem; }
+    .sx .flowbox .cond { color: var(--text-dim); font-size: 0.64rem; }
+    .sx .flowbox .row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+    .sx .flowbox .row input { width: 84px; padding: 5px 6px; font-size: 0.86rem; border-color: var(--border); }
+    .sx .sub-h { font-size: 0.72rem; font-weight: bold; margin: 12px 0 7px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .sx .inline-check { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--text-dim); margin-top: 8px; font-weight: normal; }
+    .sx .inline-check input { width: 16px; height: 16px; padding: 0; flex-shrink: 0; accent-color: var(--accent); }
+
+    .sx-overlay { position: fixed; inset: 0; background: rgba(15,25,40,0.5); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+    .sx-modal { --accent: #1a5276; --surface-2: #f3f6fa; --border: rgba(18,38,63,0.14); --text: #1f2d3d; --text-dim: #566575;
+      background: #fff; border-radius: 14px; max-width: 420px; width: 100%; padding: 20px; }
+    .sx-modal h2 { font-size: 1.02rem; color: var(--accent); margin: 0 0 8px; }
+    .sx-modal p { font-size: 0.78rem; color: var(--text-dim); line-height: 1.7; margin: 0; }
+    .sx-modal .btn { background: var(--accent); color: #fff; border: none; padding: 10px 14px; border-radius: 7px; font-weight: bold; font-size: 0.82rem; cursor: pointer; font-family: inherit; }
+
+    /* 紙様式（A4） */
+    #print { display: none; }
+    @media print {
+      .tabbar { display: none !important; }
+      body.print-sheets { display: block; padding: 0; }
+      body.print-sheets #app { display: none !important; }
+      body.print-sheets #print { display: block; color: #000; }
+      @page { size: A4 portrait; margin: 15mm 15mm 15mm 25mm; }
+      .sheet { page-break-after: always; break-after: page; }
+      .sheet:last-child { page-break-after: auto; break-after: auto; }
+      .sh-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #000; padding-bottom: 4px; margin-bottom: 7px; }
+      .sh-head h1 { font-size: 14pt; font-weight: 800; margin: 0; }
+      .sh-head h1 small { display: block; font-size: 8pt; font-weight: 400; color: #333; margin-bottom: 2px; }
+      .sh-head .fac { font-size: 9pt; white-space: nowrap; }
+      table.meta, table.chk { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+      table.meta td { border: 1px solid #000; padding: 5px 6px; height: 24px; }
+      table.meta td.k { width: 15%; background: #eee; font-weight: 700; font-size: 8.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      table.chk { margin-top: 8px; }
+      table.chk th, table.chk td { border: 1px solid #000; padding: 8px 5px; vertical-align: middle; }
+      table.chk th { background: #e6e6e6; font-size: 8.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      table.chk td.no { width: 6%; text-align: center; font-weight: 700; }
+      table.chk td.cls { width: 9%; text-align: center; font-size: 7.5pt; }
+      table.chk td.box { width: 7%; text-align: center; font-size: 13pt; }
+      table.chk td.multi { width: 7%; text-align: center; }
+      table.chk td.rmk { width: 19%; font-size: 8pt; }
+      table.chk tr.grp td { background: #f2f2f2; font-weight: 700; font-size: 8.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      table.chk td.tx { line-height: 1.45; }
+      table.chk tr.sign td { height: 26px; }
+      .gasbox { margin-top: 8px; border: 1px solid #000; padding: 6px 8px; font-size: 9pt; line-height: 1.9; }
+      .sh-foot { margin-top: 8px; font-size: 7.5pt; color: #222; line-height: 1.6; }
+    }
   </style>
 </head>
 <body>
 <div id="app">
 
   <div class="header">
-    <strong>ECMO Support v62 — 自施設用（テルモ専用）</strong>
+    <strong>ECMO Support v63 — 自施設用（テルモ専用）</strong>
     <button class="btn-print" onclick="window.print()">🖨 印刷</button>
   </div>
 
+  <main id="pg-sim">
   <!-- ダッシュボード -->
   <div class="dashboard-main">
     <div class="label-mini">予測実流量 (L/min)</div>
@@ -204,13 +343,61 @@
     <div class="chart-container"><canvas id="v_chart"></canvas></div>
     <div id="v_sum" class="report-box"></div>
   </div>
+  </main>
+
+  <!-- 安全チェック -->
+  <main id="pg-safe" class="sx" hidden>
+    <div class="phase-chips chips" id="chips"></div>
+    <div id="view"></div>
+    <div class="card"><div class="btn-row"><button class="btn-ghost" onclick="openPrint()">🖨 紙様式をまとめて印刷（A4）</button></div></div>
+    <div class="disclaimer">
+      出典：一般社団法人日本体外循環技術医学会「補助循環（ECMO）の安全管理基準（第三版）」2026年10月1日。
+      項目文は基準の原文、「解説」は同時公開の改訂解説を要約したものです。
+      本ツールは基準をもとにした<b>様式例</b>です。<b>実際の運用は施設の補助循環マニュアルに従ってください。</b>
+      記録はこの端末のブラウザ内にのみ保存されます。<b>患者氏名・ID等は入力しないでください。</b>
+    </div>
+  </main>
+
+  <!-- O2ボンベ計算 -->
+  <main id="pg-gas" class="sx" hidden>
+    <div id="gasView"></div>
+  </main>
 </div>
+
+<nav class="tabbar"><div class="inner">
+  <button data-pg="sim" onclick="showPage('sim')"><span class="ti">🧮</span>導入設計</button>
+  <button data-pg="safe" onclick="showPage('safe')"><span class="ti">🛡</span>安全チェック</button>
+  <button data-pg="gas" onclick="showPage('gas')"><span class="ti">🫧</span>O2ボンベ</button>
+</div></nav>
+
+<div class="sx-overlay" id="printDlg" hidden>
+  <div class="sx-modal">
+    <h2>🖨 紙様式を印刷（A4）</h2>
+    <p>区分ごとに A4 1枚で出力します。印刷画面で「PDFに保存」も選べます。</p>
+    <div id="printPick" class="chips" style="margin:12px 0"></div>
+    <div class="mode-toggle" id="printMode" style="margin-bottom:12px">
+      <button data-v="blank" class="on">白紙（記入用）</button>
+      <button data-v="filled">入力内容を反映</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="doPrint()">印刷する</button>
+      <button class="btn-ghost" onclick="closePrint()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div id="print"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 (function () {
 /* ===================================================================
-   ECMO Support v62  —  自施設用（テルモ Capiox 専用）
+   ECMO Support v63  —  自施設用（テルモ Capiox 専用）
+
+   v63 (2026-10-04): 下タブに「安全チェック」「O2ボンベ」を追加
+     JaSECT 補助循環（ECMO）の安全管理基準（第三版）準拠のチェックリスト＋A4紙様式。
+     導入時④「血液流量を確認」に本シミュレーターの予測流量を表示し、実測と比較。
+     分析レポートに導入時チェックの結果を追記。計算エンジンは v62 から変更なし。
    
    v61からの変更点:
    
@@ -286,6 +473,9 @@
      */
     ox:   4.1,
     tube: 1.2,
+    // 新回路(2026-12): 脱血側・送血側に各15cm延長。3/8インチ30cm ≒ +0.40（物理計算）。脱血側/送血側の抵抗に各+0.20
+    tubeExtD: 0.20,
+    tubeExtR: 0.20,
 
     /*
      * ポンプHQカーブ係数 (カタログ[資料3]から最小二乗フィット)
@@ -363,7 +553,7 @@
      */
     const dR   = dData.vfComp ? dData.r * vF : dData.r;
     const rR   = rData.vfComp ? rData.r * vF : rData.r;
-    const sysR = dR + rR + DB.ox + DB.tube;
+    const sysR = dR + rR + DB.ox + DB.tube + DB.tubeExtD + DB.tubeExtR;
 
     // スライダーから補正係数取得
     const clinicalFactor = parseInt(document.getElementById('sl_flow').value) / 100;
@@ -390,14 +580,14 @@
      * -(dR+0.8) × Flow^1.75 × 補正係数
      * デフォルト0.66: 実測逆算値
      */
-    const p1 = Math.round(-((dR + 0.8) * Math.pow(opF, 1.75) * coeffP1));
+    const p1 = Math.round(-((dR + 0.8 + DB.tubeExtD) * Math.pow(opF, 1.75) * coeffP1));
 
     /*
      * P2推定: 送血圧
      * (rR+ox+0.4) × Flow^1.75 + オフセット
      * デフォルト+165: 後負荷+人工肺抵抗実測補正値
      */
-    const p2 = Math.round((rR + DB.ox + 0.4) * Math.pow(opF, 1.75) + offsetP2);
+    const p2 = Math.round((rR + DB.ox + 0.4 + DB.tubeExtR) * Math.pow(opF, 1.75) + offsetP2);
 
     // DO2/VO2
     const do2   = Math.round((hb * 1.34 + 0.12) * opF * 10);
@@ -437,16 +627,20 @@
     ratioEl.innerText = ratio !== null ? ratio.toFixed(1) : '-';
     ratioBox.classList.toggle('alert-blink', ratio !== null && ratio <= 2.0);
 
+    // 安全チェック（導入時④）との連携用
+    window.simLast = { flow: opF, rpm: rpm, hb: hb, dFr: dData.fr, rFr: rData.fr };
+
     // レポート
     const today = new Date().toISOString().slice(0, 10);
     document.getElementById('v_sum').innerText =
-      `【分析レポート v62】 ${today}\n` +
+      `【分析レポート v63】 ${today}\n` +
       `BSA: ${bsa.toFixed(2)} m²  /  目標流量: ${tQ.toFixed(1)} L/min\n` +
       `Hb: ${hb} g/dL  /  RPM: ${rpm}  /  補正: ×${clinicalFactor.toFixed(2)}\n` +
       `脱血: ${dData.fr}Fr  /  送血: ${rData.fr}Fr\n` +
       `予測流量: ${opF.toFixed(2)} L/min (達成率: ${Math.round(opF/tQ*100)}%)\n` +
       `P1: ${p1} mmHg  /  P2: ${p2} mmHg\n` +
-      `DO2: ${do2} / VO2: ${vo2} ml/min (比: ${ratio !== null ? ratio.toFixed(1) : '-'})`;
+      `DO2: ${do2} / VO2: ${vo2} ml/min (比: ${ratio !== null ? ratio.toFixed(1) : '-'})` +
+      (window.safetyReportLine ? window.safetyReportLine() : '');
 
     /* ── チャート(update方式) ── */
     const xs    = Array.from({ length: 41 }, (_, i) => i * 0.2);
@@ -485,8 +679,737 @@
     }
   };
 
+  window.simChartResize = function () { if (vChart) vChart.resize(); };
+
   calc();
 })();
+</script>
+<script>
+/* ===================================================================
+   v63: 安全チェック／O2ボンベ計算
+   出典：日本体外循環技術医学会「補助循環（ECMO）の安全管理基準（第三版）」2026年10月1日
+   項目文は基準の原文。h は同時公開の改訂解説の要約。
+   m: true=必須（「〜こと」）, false=望ましい / n: 第三版で追加
+   flow: 導入設計の予測流量と実測流量を比較する欄を出す
+=================================================================== */
+var PHASES = [
+  { k: 'facility', name: '施設・装置', icon: '🏥', title: '装置基準・運用基準（施設点検）', cols: 1,
+    groups: [
+      { g: '装置基準', items: [
+        { t: 'バッテリー駆動ができること', m: true },
+        { t: '手動装置で操作できること', m: true },
+        { t: '酸素ブレンダーを搭載すること', m: true },
+        { t: '遠心ポンプ使用時は低流量・高流量アラームの設定ができること', m: true },
+        { t: '移動時には酸素ボンベを搭載できることが望ましい', m: false },
+        { t: '気泡検出器が搭載されていることが望ましい', m: false },
+        { t: '回路内圧をモニタリングできることが望ましい', m: false },
+        { t: '専用架台を使用することが望ましい', m: false },
+        { t: '静脈血酸素飽和度（SvO2）をモニタリングできることが望ましい', m: false }
+      ]},
+      { g: '運用基準', items: [
+        { t: '施設ごとに補助循環マニュアルを作成し、これに従い運用すること', m: true },
+        { t: '導入時・管理時・移動時それぞれに用いるチェックリストを作成すること', m: true, n: true,
+          h: '従来の導入時・管理時に加え、移動時のチェックリスト作成が追加された。' },
+        { t: '取扱説明書に準じて定期点検（外観点検、作動点検、機能点検、性能点検）を実施し、点検実施記録を保管すること', m: true, insp: true }
+      ]}
+    ]},
+  { k: 'standby', name: '待機時', icon: '🔋', title: '待機時', cols: 6, colLabel: '点検日',
+    groups: [{ items: [
+      { t: '酸素ボンベを常時搭載している場合は、定期的に残量を確認すること', m: true },
+      { t: 'ECMO時に使用する消耗品の使用期限を確認しておくこと', m: true },
+      { t: '院内に予備の消耗品を備えておくことが望ましい', m: false },
+      { t: '内蔵バッテリーは定期的に交換し、常に満充電の状態を保つこと', m: true }
+    ]}]},
+  { k: 'intro', name: '導入時', icon: '🚀', title: '導入時', cols: 1,
+    groups: [{ items: [
+      { t: '外装やツマミ・表示部に破損がないことを確認すること', m: true },
+      { t: '回路内に空気の残存がなくプライミング回路の閉鎖を確認すること', m: true },
+      { t: 'スウィープガスが確実に流れていることを確認すること', m: true },
+      { t: '血液流量を確認すること', m: true, flow: true },
+      { t: '送血の色で酸素化の確認を行うこと', m: true }
+    ]}]},
+  { k: 'transport', name: '搬送時', icon: '🚑', title: '搬送時（移動時）', cols: 1, gas: true,
+    groups: [{ items: [
+      { t: '搬送前に適切なアラーム設定を行うこと', m: true },
+      { t: 'バッテリーの残量を確認すること', m: true },
+      { t: '酸素ボンベ残量は移動時間を考慮すること', m: true, calc: true },
+      { t: '手動装置を携帯すること', m: true },
+      { t: '回路などの屈曲や抜け、装置の転倒に注意を払うこと', m: true },
+      { t: '血液流量を確認すること', m: true, n: true,
+        h: '移動中は振動・流量設定つまみへの接触・回路の屈曲などで流量が変わりうる。変化したら要因を取り除き、流量が維持されているか確認する。' },
+      { t: 'スウィープガス供給源を切り替える前に配管側もしくは酸素ボンベの準備を完了すること', m: true, n: true,
+        h: 'スウィープガスが途切れると重大事故につながりうる。切替前に準備を確実に終える。' },
+      { t: '移動先でのガス配管の接続状態を確認すること', m: true, n: true,
+        h: '移動先では慌てて準備しがちなため、配管への接続を確実に確認する。' },
+      { t: 'スウィープガスのルートが確実に接続されていること', m: true, n: true,
+        h: 'ボンベ・装置のガス供給口や人工肺ガスポートの接続は、ベッドや点滴スタンドに引っかかって抜けることがある。' },
+      { t: 'スウィープガス供給源の切替え時には、スウィープガス流量と送血の色を確認し、SpO2が測定されている場合はその値を確認すること', m: true, n: true,
+        h: '従来のガス流量・送血色に加え、SpO2が測定できていればその値も確認する。' }
+    ]}]},
+  { k: 'manage', name: '管理時', icon: '📋', title: '管理時', cols: 6, colLabel: '時刻',
+    groups: [{ items: [
+      { t: '電源が供給されているか確認すること', m: true },
+      { t: 'アラーム設定の確認をすること', m: true },
+      { t: '警報音の音量は十分な大きさになっているか確認すること', m: true },
+      { t: '手動装置を治療室に常備すること', m: true },
+      { t: '回路・装置および患者の状態を常に観察すること', m: true },
+      { t: '定期的に酸素化能・凝固能の確認をすること', m: true },
+      { t: '刺入部からの出血や下肢虚血など合併症の確認を行うこと', m: true },
+      { t: '補助循環回路からの補液や血液浄化回路の接続は避けることが望ましい', m: false },
+      { t: 'カニューレの位置を毎日確認することが望ましい', m: false },
+      { t: 'カニューレ、人工肺など各接続箇所に破損がないことを確認することが望ましい', m: false }
+    ]}]},
+  { k: 'wean', name: '離脱時', icon: '🎯', title: '離脱時', cols: 1,
+    groups: [{ items: [
+      { t: '補助流量に合わせて患者の呼吸・循環動態、人工肺の酸素化能を評価し調節を行うこと', m: true },
+      { t: '離脱に合わせて凝固能の評価を行うことが望ましい', m: false },
+      { t: '補助循環の停止時は補助循環回路を確実に閉鎖（クランプ）すること', m: true },
+      { t: '離脱後の再循環に備えること', m: true }
+    ]}]},
+  { k: 'post', name: '離脱後', icon: '🧹', title: '離脱後', cols: 1,
+    groups: [{ items: [
+      { t: '機器外観・ツマミに破損がないことを確認する', m: true },
+      { t: '電源コード・各種ケーブルに破損や亀裂がないことを確認する', m: true },
+      { t: '酸素ボンベを常時搭載している場合は、残量が十分であるか確認する', m: true },
+      { t: '電源コンセントに接続し、バッテリーが充電されることを確認する', m: true }
+    ]}]}
+];
+var CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮';
+var SRC = '出典：日本体外循環技術医学会「補助循環（ECMO）の安全管理基準（第三版）」2026年10月1日';
+PHASES.forEach(function (p) {
+  p.groups.forEach(function (g, gi) {
+    g.items.forEach(function (it, i) { it.id = p.k + '-' + gi + '-' + i; it.num = CIRC[i]; });
+  });
+});
+
+/* ===== storage ===== */
+var KEY = 'ecmo-support-safety-v1';
+var S = load();
+function load() {
+  var d = null;
+  try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  d = d || {};
+  d.draft = d.draft || {}; d.own = d.own || {}; d.hist = d.hist || []; d.gas = d.gas || {};
+  d.tab = d.tab || 'intro'; d.page = d.page || 'sim';
+  return d;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function draft(k) {
+  if (!S.draft[k]) S.draft[k] = { c: {}, note: {}, meta: { when: nowLocal() } };
+  return S.draft[k];
+}
+function nowLocal() {
+  var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function phase(k) { return PHASES.filter(function (p) { return p.k === k; })[0]; }
+function allItems(p) {
+  var a = [];
+  p.groups.forEach(function (g) { g.items.forEach(function (it) { a.push(it); }); });
+  (S.own[p.k] || []).forEach(function (o, i) { a.push({ id: o.id, t: o.t, m: true, own: true, num: '追' + (i + 1) }); });
+  return a;
+}
+function stat(p) {
+  var d = draft(p.k), a = allItems(p), must = 0, mustOk = 0, done = 0;
+  a.forEach(function (it) {
+    var v = d.c[it.id];
+    if (v) done++;
+    if (it.m) { must++; if (v) mustOk++; }
+  });
+  return { n: a.length, done: done, must: must, mustOk: mustOk };
+}
+
+/* ===== 下タブ（導入設計／安全チェック／O2ボンベ） ===== */
+function showPage(pg) {
+  S.page = pg; save();
+  ['sim', 'safe', 'gas'].forEach(function (k) { document.getElementById('pg-' + k).hidden = k !== pg; });
+  document.querySelectorAll('.tabbar button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-pg') === pg); });
+  if (pg === 'safe') render();
+  if (pg === 'gas') renderGas();
+  if (pg === 'sim') { if (window.simChartResize) window.simChartResize(); if (window.calc) calc(); }
+  window.scrollTo(0, 0);
+}
+function go(k) {
+  if (k === 'gas') { showPage('gas'); return; }
+  S.tab = k; save(); render(); window.scrollTo(0, 0);
+}
+
+/* ===== 安全チェック画面 ===== */
+function renderChips() {
+  var h = PHASES.map(function (p) {
+    var s = stat(p);
+    return '<span class="chip' + (S.tab === p.k ? ' on' : '') + '" onclick="go(\'' + p.k + '\')">' + p.icon + ' ' + p.name +
+      '<span class="cnt">' + s.done + '/' + s.n + '</span></span>';
+  }).join('');
+  h += '<span class="chip' + (S.tab === 'hist' ? ' on' : '') + '" onclick="go(\'hist\')">🗂 記録 ' + S.hist.length + '</span>';
+  var box = document.getElementById('chips');
+  box.innerHTML = h;
+  var on = box.querySelector('.chip.on');
+  if (on) box.scrollLeft = on.offsetLeft - box.offsetLeft - 12;
+}
+function render() {
+  renderChips();
+  var v = document.getElementById('view');
+  v.innerHTML = S.tab === 'hist' ? histHTML() : phaseHTML(phase(S.tab));
+  if (window.calc) calc();
+}
+function phaseHTML(p) {
+  var d = draft(p.k), s = stat(p), m = d.meta;
+  var h = '<div class="card"><div class="card-title">' + p.icon + ' ' + esc(p.title) + '</div>';
+  h += '<div class="prog"><span>必須 ' + s.mustOk + '/' + s.must + '</span><span class="bar"><i style="width:' + (s.n ? s.done / s.n * 100 : 0) + '%"></i></span><span>全体 ' + s.done + '/' + s.n + '</span></div>';
+  h += '<div class="grid2">';
+  h += fld('日時', '<input type="datetime-local" value="' + esc(m.when) + '" onchange="setMeta(\'' + p.k + '\',\'when\',this.value)">');
+  h += fld('実施者', '<input value="' + esc(m.staff) + '" placeholder="氏名・サイン" onchange="setMeta(\'' + p.k + '\',\'staff\',this.value)">');
+  h += fld('確認者（ダブルチェック）', '<input value="' + esc(m.checker) + '" placeholder="任意" onchange="setMeta(\'' + p.k + '\',\'checker\',this.value)">');
+  if (p.k === 'transport') h += fld('移動元 → 移動先', '<input value="' + esc(m.route) + '" placeholder="例：ICU → CT室" onchange="setMeta(\'' + p.k + '\',\'route\',this.value)">');
+  else if (p.k === 'facility' || p.k === 'standby') h += fld('装置名・管理番号', '<input value="' + esc(m.device) + '" placeholder="例：No.2" onchange="setMeta(\'' + p.k + '\',\'device\',this.value)">');
+  else h += fld('ベッド・症例メモ', '<input value="' + esc(m.bed) + '" placeholder="識別情報は入れない" onchange="setMeta(\'' + p.k + '\',\'bed\',this.value)">');
+  h += '</div>';
+  if (p.gas) h += gasSummaryHTML();
+  h += '</div>';
+
+  p.groups.forEach(function (g) {
+    h += '<div class="card">';
+    if (g.g) h += '<div class="card-title">' + esc(g.g) + '</div>';
+    g.items.forEach(function (it) { h += itemHTML(p, it); });
+    h += '</div>';
+  });
+
+  var own = S.own[p.k] || [];
+  h += '<div class="card"><div class="card-title">🏷 施設追加項目</div>';
+  if (!own.length) h += '<div class="card-note" style="margin-top:0">施設マニュアル独自の項目をここに追加できます。紙様式にも印刷されます。</div>';
+  own.forEach(function (o, i) { h += itemHTML(p, { id: o.id, t: o.t, m: true, own: true, num: '追' + (i + 1) }); });
+  h += '<div class="add-row"><input id="ownIn" placeholder="例：送血カニューレ固定のマーキング確認"><button class="btn btn-sm" onclick="addOwn(\'' + p.k + '\')">追加</button></div></div>';
+
+  h += '<div class="card"><div class="btn-row">' +
+    '<button class="btn" onclick="saveRec(\'' + p.k + '\')">💾 記録として保存</button>' +
+    '<button class="btn-ghost" onclick="openPrint(\'' + p.k + '\')">🖨 この区分を印刷</button>' +
+    '<button class="btn-ghost btn-danger" onclick="resetPhase(\'' + p.k + '\')">リセット</button></div>' +
+    '<div class="card-note">保存すると「記録」に残り、チェックは空に戻ります。' +
+    (p.cols > 1 ? '紙様式は' + p.colLabel + 'ごとに ' + p.cols + ' 回分を記入できる表になります。' : '') + '</div></div>';
+  return h;
+}
+function fld(l, inner) { return '<div class="field"><label>' + l + '</label>' + inner + '</div>'; }
+function itemHTML(p, it) {
+  var d = draft(p.k), v = d.c[it.id] || '', note = d.note[it.id] || '';
+  var h = '<div class="item' + (v ? ' done' : '') + '"><span class="no">' + (it.own ? '＋' : it.num) + '</span><div class="body">';
+  h += '<div class="tx">' + esc(it.t) + '</div><div class="tags">';
+  h += it.own ? '<span class="tag-own">施設追加</span>' : (it.m ? '<span class="tag-must">必須</span>' : '<span class="tag-rec">望ましい</span>');
+  if (it.n) h += '<span class="tag-new">第三版で追加</span>';
+  if (it.h) h += '<button class="hint-btn" onclick="this.parentNode.nextElementSibling.hidden=!this.parentNode.nextElementSibling.hidden">解説 ▾</button>';
+  if (it.calc) h += '<button class="hint-btn" onclick="go(\'gas\')">🫧 ボンベ計算へ</button>';
+  if (it.insp) h += '<button class="hint-btn" onclick="openPrint(\'inspect\')">🖨 定期点検記録表</button>';
+  if (it.own) h += '<button class="del-own" onclick="delOwn(\'' + p.k + '\',\'' + it.id + '\')">削除</button>';
+  h += '</div>';
+  if (it.h) h += '<div class="hint" hidden>' + esc(it.h) + '</div>';
+  if (it.flow) h += flowBoxHTML(p.k);
+  h += '<input class="note-in" value="' + esc(note) + '" placeholder="備考（任意）" onchange="setNote(\'' + p.k + '\',\'' + it.id + '\',this.value)">';
+  h += '</div><div class="ck">' +
+    '<button class="ok' + (v === 'ok' ? ' on' : '') + '" onclick="tick(\'' + p.k + '\',\'' + it.id + '\',\'ok\')">✓ 確認</button>' +
+    '<button class="na' + (v === 'na' ? ' on' : '') + '" onclick="tick(\'' + p.k + '\',\'' + it.id + '\',\'na\')">該当なし</button>' +
+    '</div></div>';
+  return h;
+}
+
+/* ── 導入設計との連携：予測流量 ⇄ 実測流量 ── */
+function simCond() {
+  var L = window.simLast;
+  return L ? 'RPM ' + L.rpm + '・脱血 ' + L.dFr + 'Fr／送血 ' + L.rFr + 'Fr・Hb ' + L.hb : '';
+}
+function flowCompare(actual) {
+  var L = window.simLast, a = parseFloat(actual);
+  if (!L || isNaN(a) || !(L.flow > 0)) return '';
+  var diff = a - L.flow;
+  return '差 ' + (diff >= 0 ? '+' : '') + diff.toFixed(2) + ' L/min（予測比 ' + Math.round(a / L.flow * 100) + '%）';
+}
+function flowBoxHTML(k) {
+  var L = window.simLast, act = draft(k).meta.actualFlow || '';
+  return '<div class="flowbox">🧮 導入設計の予測流量 <b>' + (L ? L.flow.toFixed(2) : '—') + '</b> L/min' +
+    '<div class="cond">' + esc(simCond()) + '　<button class="hint-btn" onclick="showPage(\'sim\')">条件を変える ›</button></div>' +
+    '<div class="row">実測流量 <input type="number" step="0.01" inputmode="decimal" value="' + esc(act) + '" oninput="setFlow(\'' + k + '\',this.value)"> L/min</div>' +
+    '<div id="flowCmp" style="font-weight:bold">' + flowCompare(act) + '</div></div>';
+}
+function setFlow(k, v) {
+  draft(k).meta.actualFlow = v; save();
+  var el = document.getElementById('flowCmp'); if (el) el.textContent = flowCompare(v);
+  if (window.calc) calc();
+}
+/* 導入設計の分析レポートに追記する行 */
+window.safetyReportLine = function () {
+  var p = phase('intro'), s = stat(p), act = draft('intro').meta.actualFlow, out = '\n導入時チェック: 必須 ' + s.mustOk + '/' + s.must + '・全体 ' + s.done + '/' + s.n;
+  if (act !== undefined && act !== '' && !isNaN(parseFloat(act))) out += '\n実測流量: ' + parseFloat(act).toFixed(2) + ' L/min  ' + flowCompare(act);
+  return out;
+};
+
+function tick(k, id, val) {
+  var d = draft(k); d.c[id] = d.c[id] === val ? '' : val; if (!d.c[id]) delete d.c[id];
+  save(); var y = window.scrollY; render(); window.scrollTo(0, y);
+}
+function setNote(k, id, v) { var d = draft(k); if (v) d.note[id] = v; else delete d.note[id]; save(); }
+function setMeta(k, f, v) { draft(k).meta[f] = v; save(); }
+function addOwn(k) {
+  var el = document.getElementById('ownIn'), t = (el.value || '').trim(); if (!t) return;
+  (S.own[k] = S.own[k] || []).push({ id: k + '-own-' + Date.now(), t: t }); save(); render();
+}
+function delOwn(k, id) {
+  if (!confirm('この施設追加項目を削除しますか？')) return;
+  S.own[k] = (S.own[k] || []).filter(function (o) { return o.id !== id; }); save(); render();
+}
+function freshDraft(k) {
+  var meta = draft(k).meta;
+  S.draft[k] = { c: {}, note: {}, meta: { when: nowLocal(), staff: meta.staff, device: meta.device } };
+}
+function resetPhase(k) {
+  if (!confirm('この区分のチェックと備考を空にしますか？（施設追加項目は残ります）')) return;
+  freshDraft(k); save(); render();
+}
+function saveRec(k) {
+  var p = phase(k), d = draft(k), s = stat(p);
+  if (!s.done) { alert('チェックが1つもありません。'); return; }
+  if (s.mustOk < s.must && !confirm('未確認の必須項目が ' + (s.must - s.mustOk) + ' 件あります。このまま保存しますか？')) return;
+  var rec = {
+    id: Date.now(), k: k, saved: new Date().toISOString(), meta: JSON.parse(JSON.stringify(d.meta)),
+    rows: allItems(p).map(function (it) { return { num: it.own ? '追' : it.num, t: it.t, m: it.m, own: !!it.own, v: d.c[it.id] || '', note: d.note[it.id] || '' }; })
+  };
+  if (k === 'transport' && S.gasLast) rec.gas = S.gasLast;
+  if (k === 'intro' && window.simLast) rec.flow = flowSnap(d.meta.actualFlow);
+  S.hist.unshift(rec);
+  freshDraft(k); save(); render(); alert('保存しました（記録）。');
+}
+function flowSnap(act) {
+  var L = window.simLast;
+  return { pred: L.flow.toFixed(2), act: act || '', cmp: flowCompare(act), cond: simCond() };
+}
+function flowText(f) {
+  return '予測 ' + f.pred + (f.act ? '／実測 ' + parseFloat(f.act).toFixed(2) : '') + ' L/min' + (f.cmp ? '　' + f.cmp : '');
+}
+
+/* ===== 記録 ===== */
+function histHTML() {
+  var h = '<div class="card"><div class="card-title">🗂 保存した記録</div>';
+  if (!S.hist.length) h += '<div class="log-empty">まだ記録がありません</div>';
+  h += '<div class="log-list">';
+  S.hist.forEach(function (r) {
+    var p = phase(r.k), ok = 0, na = 0, miss = [];
+    r.rows.forEach(function (x) { if (x.v === 'ok') ok++; else if (x.v === 'na') na++; else if (x.m) miss.push(x.num); });
+    h += '<div class="log-item"><div class="row1"><span><b style="color:var(--text)">' + p.icon + ' ' + p.name + '</b>　' + esc((r.meta.when || '').replace('T', ' ')) + '</span>' +
+      '<span><button class="btn-ghost btn-sm" onclick="printRec(' + r.id + ')">🖨</button> <button class="btn-ghost btn-sm btn-danger" onclick="delRec(' + r.id + ')">削除</button></span></div>' +
+      '<div class="vals">実施 <b>' + esc(r.meta.staff || '—') + '</b>' + (r.meta.checker ? '／確認 <b>' + esc(r.meta.checker) + '</b>' : '') +
+      (r.meta.route ? '／' + esc(r.meta.route) : '') + (r.meta.device ? '／' + esc(r.meta.device) : '') + (r.meta.bed ? '／' + esc(r.meta.bed) : '') +
+      '<br>確認 ' + ok + '・該当なし ' + na + (miss.length ? '・<span class="c-red">必須未確認 ' + miss.join(' ') + '</span>' : '・<span class="c-green">必須すべて確認</span>') +
+      (r.gas ? '<br>ボンベ：' + esc(r.gas.txt) : '') + (r.flow ? '<br>流量：' + esc(flowText(r.flow)) : '') + '</div></div>';
+  });
+  h += '</div>';
+  if (S.hist.length) h += '<div class="btn-row" style="margin-top:12px"><button class="btn-ghost" onclick="exportCSV()">⬇ CSVで書き出し</button><button class="btn-ghost btn-danger" onclick="clearHist()">全記録を削除</button></div>';
+  h += '<div class="card-note">記録はこの端末のブラウザ内だけに保存されます。正式な記録は紙様式または施設のシステムで保管してください。</div></div>';
+  return h;
+}
+function delRec(id) { if (!confirm('この記録を削除しますか？')) return; S.hist = S.hist.filter(function (r) { return r.id !== id; }); save(); render(); }
+function clearHist() { if (!confirm('全記録を削除します。元に戻せません。よろしいですか？')) return; S.hist = []; save(); render(); }
+function exportCSV() {
+  var L = [['保存日時', '区分', '日時', '実施者', '確認者', '移動/装置/メモ', 'No', '項目', '区分2', '結果', '備考']];
+  S.hist.forEach(function (r) {
+    r.rows.forEach(function (x) {
+      L.push([r.saved, phase(r.k).name, r.meta.when || '', r.meta.staff || '', r.meta.checker || '', r.meta.route || r.meta.device || r.meta.bed || '',
+        x.num, x.t, x.own ? '施設追加' : (x.m ? '必須' : '望ましい'), x.v === 'ok' ? '確認' : x.v === 'na' ? '該当なし' : '未', x.note]);
+    });
+    if (r.flow) L.push([r.saved, phase(r.k).name, r.meta.when || '', r.meta.staff || '', r.meta.checker || '', '', '', '流量（予測/実測）', '', flowText(r.flow), r.flow.cond]);
+    if (r.gas) L.push([r.saved, phase(r.k).name, r.meta.when || '', r.meta.staff || '', r.meta.checker || '', '', '', 'O2ボンベ', '', r.gas.txt, '']);
+  });
+  var csv = '﻿' + L.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'ecmo-safety-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+}
+
+/* ===== O2ボンベ計算 =====
+   使える量(L) ≒ 内容積(L) × ゲージ圧(MPa) × 10 × 安全係数（初期値0.8）
+   タービン式呼吸器: O2消費 ≒ 分時換気量 × (FiO2 − 21) / 79
+   ブレンダーに空気源あり: O2消費 ≒ スウィープ × (FiO2 − 21) / 79 */
+var GAS_DEF = { mode: 'shared', vA: '3.4', pA: '', vB: '3.4', pB: '', sf: '0.8',
+  sweep: '', fio2E: '100', air: false, extraE: '0',
+  vent: 'none', mv: '', fio2V: '100', drive: '', direct: '', plan: '', margin: '1.1', full: '14.7', t0: 0,
+  amb: false, vAmb: '10', pAmb: '', ambT: '', ambSup: 'both' };
+function g(k) { var v = S.gas[k]; return v === undefined ? GAS_DEF[k] : v; }
+function num(k) { var v = parseFloat(g(k)); return isNaN(v) ? NaN : v; }
+var VOLS = [['2.0', '2.0 L'], ['3.4', '3.4 L'], ['10.2', '10.2 L'], ['47', '47 L'], ['custom', 'その他']];
+function volSel(id) {
+  var v = g(id), isPreset = VOLS.some(function (o) { return o[0] === v; });
+  return '<select data-g="' + id + 'Sel">' + VOLS.map(function (o) {
+    return '<option value="' + o[0] + '"' + ((isPreset ? v === o[0] : o[0] === 'custom') ? ' selected' : '') + '>' + o[1] + '</option>';
+  }).join('') + '</select>' +
+    '<input type="number" step="0.1" data-g="' + id + '" value="' + esc(v) + '" style="margin-top:5px' + (isPreset ? ';display:none' : '') + '" placeholder="L">';
+}
+function cylHTML(tag, label) {
+  return '<div class="sub-h">' + label + '</div><div class="grid2">' +
+    '<div class="field"><label>内容積（刻印 V）</label>' + volSel('v' + tag) + '</div>' +
+    '<div class="field"><label>現在の圧 (MPa)</label><input type="number" step="0.1" data-g="p' + tag + '" value="' + esc(g('p' + tag)) + '" placeholder="例 12"></div>' +
+    '</div>';
+}
+function renderGas() {
+  var sh = g('mode') === 'shared', vt = g('vent');
+  var h = '<div id="gasBanner" class="banner none"></div>' +
+    '<div class="card"><div class="card-title">⏱ 搬送タイマー</div>' +
+    '<div class="tbox"><div><div class="lbl-mini">経過</div><div class="val-md" id="tEl">—</div></div>' +
+    '<div><div class="lbl-mini">推定残り</div><div class="val-md" id="tLeft">—</div></div></div>' +
+    '<div class="btn-row" style="margin-top:10px"><button class="btn" id="tBtn" onclick="timerToggle()"></button></div>' +
+    '<div class="card-note">開始時点の計算値から経過時間を引いた目安です。途中でゲージ圧を見て「現在の圧」を入れ直すと、その時点からの値に更新されます（タイマーは0から再開）。</div></div>' +
+    '<div class="card"><div class="card-title">🫧 搬送時 O2ボンベ 使用可能時間</div>' +
+    '<div class="mode-toggle" id="gmode"><button data-v="shared"' + (sh ? ' class="on"' : '') + '>1本を共用</button><button data-v="separate"' + (!sh ? ' class="on"' : '') + '>ECMOと呼吸器で別々</button></div>' +
+    cylHTML('A', sh ? 'O2ボンベ（ECMO＋呼吸器）' : 'ECMO用 O2ボンベ') +
+    (sh ? '' : cylHTML('B', '呼吸器用 O2ボンベ')) +
+    '<div class="sub-h">ECMO スウィープガス</div><div class="grid3">' +
+    '<div class="field"><label>スウィープ (L/min)</label><input type="number" step="0.1" data-g="sweep" value="' + esc(g('sweep')) + '"></div>' +
+    '<div class="field"><label>ブレンダー FiO2 (%)</label><input type="number" data-g="fio2E" value="' + esc(g('fio2E')) + '"></div>' +
+    '<div class="field"><label>その他 (L/min)</label><input type="number" step="0.1" data-g="extraE" value="' + esc(g('extraE')) + '"><div class="hint">ブリード等・取説値</div></div>' +
+    '</div><label class="inline-check"><input type="checkbox" data-g="air"' + (g('air') ? ' checked' : '') + '>ブレンダーに空気源あり（空気ボンベ等）。なしなら O2 100% で計算</label>' +
+    '<div class="sub-h">搬送用 人工呼吸器</div>' +
+    '<div class="field"><label>O2 消費の求め方</label><select data-g="vent">' +
+    [['none', '呼吸器なし／ボンベ以外から供給'], ['turbine', 'タービン式（室内空気＋O2を混合）'], ['gas', 'ガス駆動式（ボンベO2で駆動）'], ['direct', '消費量を直接入力（取説値など）']].map(function (o) {
+      return '<option value="' + o[0] + '"' + (vt === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+    }).join('') + '</select></div>' +
+    (vt === 'turbine' ? '<div class="grid2" style="margin-top:9px"><div class="field"><label>分時換気量 (L/min)</label><input type="number" step="0.1" data-g="mv" value="' + esc(g('mv')) + '"></div><div class="field"><label>FiO2 (%)</label><input type="number" data-g="fio2V" value="' + esc(g('fio2V')) + '"></div></div>' : '') +
+    (vt === 'gas' ? '<div class="grid2" style="margin-top:9px"><div class="field"><label>分時換気量 (L/min)</label><input type="number" step="0.1" data-g="mv" value="' + esc(g('mv')) + '"><div class="hint">FiO2 1.0 を想定</div></div><div class="field"><label>駆動ガス消費 (L/min)</label><input type="number" step="0.1" data-g="drive" value="' + esc(g('drive')) + '"><div class="hint">機種の取説値</div></div></div>' : '') +
+    (vt === 'direct' ? '<div class="field" style="margin-top:9px"><label>呼吸器の O2 消費量 (L/min)</label><input type="number" step="0.1" data-g="direct" value="' + esc(g('direct')) + '"></div>' : '') +
+    '<div class="sub-h">移動時間と予備ボンベ</div><div class="grid2">' +
+    '<div class="field"><label>携帯ボンベで運ぶ時間 (分)</label><input type="number" data-g="plan" value="' + esc(g('plan')) + '" placeholder="待ち時間込み"><div class="hint">' + (ambOn() ? '救急車の中の時間は除く' : '往復なら往復分') + '</div></div>' +
+    '<div class="field"><label>必要な余裕（倍）</label><input type="number" step="0.1" data-g="margin" value="' + esc(g('margin')) + '"><div class="hint">施設で決める値</div></div>' +
+    '<div class="field"><label>満充填の圧 (MPa)</label><input type="number" step="0.1" data-g="full" value="' + esc(g('full')) + '"><div class="hint">予備ボンベの表示で確認</div></div>' +
+    '<div class="field"><label>安全係数</label><input type="number" step="0.05" data-g="sf" value="' + esc(g('sf')) + '"><div class="hint">使える量 ＝ 残量 × 係数</div></div>' +
+    '</div></div>' + ambHTML() +
+    '<div class="card"><div class="card-title">内訳</div><div id="gasDetail"></div>' +
+    '<div class="card-note">使える量 ≒ 内容積 × 圧(MPa) × 10 × 安全係数 の概算です。必要な本数は「消費量 × 時間 × 余裕」に足りない分を、満充填ボンベ1本で使える量で割って切り上げています。<br>タービン式は 分時換気量 ×（FiO2 − 21）÷ 79 で O2 量を推定します。バイアスフローやリークは含みません。<br>ガス駆動式・ブレンダーのブリードは機種で大きく違います。<b>必ず取扱説明書の値を使ってください。</b></div></div>';
+  var v = document.getElementById('gasView');
+  v.innerHTML = h;
+  bindGas(v); gasCalc();
+}
+function bindGas(v) {
+  v.querySelectorAll('[data-g]').forEach(function (el) {
+    var ev = el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input';
+    el.addEventListener(ev, function () {
+      var k = el.getAttribute('data-g');
+      if (/Sel$/.test(k)) {
+        var base = k.slice(0, -3), inp = v.querySelector('[data-g="' + base + '"]');
+        if (el.value === 'custom') { inp.style.display = ''; inp.focus(); }
+        else { inp.style.display = 'none'; inp.value = el.value; S.gas[base] = el.value; }
+      } else {
+        S.gas[k] = el.type === 'checkbox' ? el.checked : el.value;
+        if (/^p[AB]$/.test(k) && g('t0')) S.gas.t0 = Date.now();
+      }
+      save();
+      if (k === 'vent' || k === 'amb') { var y = window.scrollY; renderGas(); window.scrollTo(0, y); return; }
+      gasCalc();
+    });
+  });
+  v.querySelectorAll('#gmode button').forEach(function (b) {
+    b.onclick = function () { S.gas.mode = b.getAttribute('data-v'); save(); renderGas(); };
+  });
+}
+function o2Ecmo() {
+  var sw = num('sweep'); if (isNaN(sw)) return NaN;
+  var f = num('fio2E'); if (isNaN(f)) f = 100;
+  var o2 = g('air') ? sw * Math.max(0, Math.min(100, f) - 21) / 79 : sw;
+  var ex = num('extraE'); return o2 + (isNaN(ex) ? 0 : ex);
+}
+function o2Vent() {
+  var t = g('vent');
+  if (t === 'none') return 0;
+  if (t === 'turbine') { var mv = num('mv'), f = num('fio2V'); if (isNaN(mv) || isNaN(f)) return NaN; return mv * Math.max(0, Math.min(100, f) - 21) / 79; }
+  if (t === 'gas') { var mv2 = num('mv'), dr = num('drive'); if (isNaN(mv2) || isNaN(dr)) return NaN; return mv2 + dr; }
+  return num('direct');
+}
+/* 安全係数（初期値0.8）。使える量 ＝ 内容積 × 圧 × 10 × 係数 */
+function sfac() { var k = num('sf'); return isNaN(k) || k <= 0 ? 1 : Math.min(k, 1); }
+function cylL(tag) {
+  var v = num('v' + tag), p = num('p' + tag);
+  if (isNaN(v) || isNaN(p)) return NaN;
+  return Math.max(0, v * p * 10 * sfac());
+}
+function fmtMin(m) {
+  if (!isFinite(m)) return '∞';
+  m = Math.floor(m); var hh = Math.floor(m / 60);
+  return m + ' 分' + (hh ? '（' + hh + '時間' + (m % 60) + '分）' : '');
+}
+/* 救急車区間：ECMO・呼吸器のどちらを救急車のボンベにつなぐか */
+function ambOn() { return !!g('amb'); }
+function ambHas(who) { var s = g('ambSup'); return ambOn() && (s === 'both' || s === who); }
+/* 満充填ボンベ1本で使える量（L）＝ 内容積 × 満充填圧 × 10 × 安全係数 */
+function perFullL(v) {
+  var f = num('full');
+  if (isNaN(v) || isNaN(f)) return NaN;
+  return Math.max(0, v * f * 10 * sfac());
+}
+function ambHTML() {
+  var on = ambOn(), sup = g('ambSup');
+  var h = '<div class="card"><div class="card-title">🚑 救急車で移動する区間</div>' +
+    '<label class="inline-check" style="margin-top:0"><input type="checkbox" data-g="amb"' + (on ? ' checked' : '') + '>救急車に乗る区間がある（院外搬送など）</label>';
+  if (on) {
+    h += '<div class="grid2" style="margin-top:10px">' +
+      '<div class="field"><label>救急車ボンベ 内容積</label><input type="number" step="0.1" data-g="vAmb" value="' + esc(g('vAmb')) + '"><div class="hint">L・車両の表示で確認</div></div>' +
+      '<div class="field"><label>現在の圧 (MPa)</label><input type="number" step="0.1" data-g="pAmb" value="' + esc(g('pAmb')) + '" placeholder="救急隊に確認"></div>' +
+      '</div><div class="grid2" style="margin-top:9px">' +
+      '<div class="field"><label>救急車に乗る時間 (分)</label><input type="number" data-g="ambT" value="' + esc(g('ambT')) + '" placeholder="待機時間も含める"></div>' +
+      '<div class="field"><label>救急車ボンベにつなぐもの</label><select data-g="ambSup">' +
+      [['both', 'ECMO＋呼吸器'], ['ecmo', 'ECMOのみ'], ['vent', '呼吸器のみ']].map(function (o) {
+        return '<option value="' + o[0] + '"' + (sup === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+      }).join('') + '</select></div></div>' +
+      '<div class="card-note">救急車ボンベにつながないものは、救急車の中でも携帯ボンベを使う計算になります。救急車の酸素の残量と、出口の流量の上限は救急隊に確認してください。</div>';
+  }
+  return h + '</div>';
+}
+function gasResult() {
+  var e = o2Ecmo(), vn = o2Vent(), sh = g('mode') === 'shared';
+  if (isNaN(e) || isNaN(vn)) return null;
+  var plan = num('plan'), ambT = ambOn() ? num('ambT') : 0;
+  if (isNaN(plan)) plan = 0; if (isNaN(ambT)) ambT = 0;
+  /* 携帯ボンベを使う時間：救急車ボンベにつながないものは救急車の中でも携帯ボンベ */
+  var tE = plan + (ambOn() && !ambHas('ecmo') ? ambT : 0);
+  var tV = plan + (ambOn() && !ambHas('vent') ? ambT : 0);
+  var groups = [];
+  if (sh) {
+    var L = cylL('A'); if (isNaN(L)) return null;
+    groups.push({ name: '携帯ボンベ（共用）', have: L, cons: e + vn, need: e * tE + vn * tV, per: perFullL(num('vA')), vol: g('vA') });
+  } else {
+    var LA = cylL('A'); if (isNaN(LA)) return null;
+    groups.push({ name: 'ECMO用ボンベ', have: LA, cons: e, need: e * tE, per: perFullL(num('vA')), vol: g('vA') });
+    if (g('vent') !== 'none') {
+      var LB = cylL('B'); if (isNaN(LB)) return null;
+      groups.push({ name: '呼吸器用ボンベ', have: LB, cons: vn, need: vn * tV, per: perFullL(num('vB')), vol: g('vB') });
+    }
+  }
+  if (ambOn()) {
+    var cA = (ambHas('ecmo') ? e : 0) + (ambHas('vent') ? vn : 0);
+    var va = num('vAmb'), pa = num('pAmb');
+    var LAmb = isNaN(va) || isNaN(pa) ? NaN : Math.max(0, va * pa * 10 * sfac());
+    groups.push({ name: '救急車ボンベ', amb: true, have: LAmb, cons: cA, need: cA * ambT, per: perFullL(va), vol: g('vAmb') });
+  }
+  return { groups: groups, e: e, vn: vn };
+}
+/* 余裕倍率を満たすのに足りない量を、満充填ボンベの本数に直す */
+function judge(gp, mg) {
+  gp.min = gp.cons > 0 ? gp.have / gp.cons : Infinity;
+  if (isNaN(gp.have)) { gp.st = 'none'; return gp; }
+  if (!(gp.need > 0)) { gp.st = 'none'; gp.extra = null; return gp; }
+  gp.ratio = gp.have / gp.need;
+  gp.st = gp.ratio >= mg ? 'green' : gp.ratio >= 1 ? 'yellow' : 'red';
+  var short = gp.need * mg - gp.have;
+  gp.extra = short <= 0 ? 0 : (gp.per > 0 ? Math.ceil(short / gp.per) : NaN);
+  return gp;
+}
+function gasCalc() {
+  var r = gasResult(), b = document.getElementById('gasBanner'), d = document.getElementById('gasDetail');
+  if (!b) return;
+  if (!r) {
+    b.className = 'banner none'; b.innerHTML = '<div class="txt">ボンベ圧と流量を入力してください</div>';
+    d.innerHTML = '<div class="log-empty">—</div>'; S.gasLast = null; save(); tickTimer(); return;
+  }
+  var mg = num('margin'); if (isNaN(mg) || mg < 1) mg = 1;
+  r.groups.forEach(function (gp) { judge(gp, mg); });
+  var port = r.groups.filter(function (x) { return !x.amb; });
+  var lim = port.reduce(function (a, x) { return x.min < a.min ? x : a; });
+  var rank = { none: 0, green: 1, yellow: 2, red: 3 }, worst = 'none';
+  r.groups.forEach(function (x) { if (rank[x.st] > rank[worst]) worst = x.st; });
+  var judged = r.groups.some(function (x) { return x.st !== 'none'; });
+
+  var icon = { none: '🫧', green: '✅', yellow: '⚠️', red: '⛔' }[worst];
+  var lines = r.groups.map(function (x) {
+    if (isNaN(x.have)) return x.name + '：圧を入力';
+    if (x.st === 'none') return x.name + '：あと約 ' + fmtMin(x.min);
+    return x.name + '：必要量の ' + (Math.floor(x.ratio * 10) / 10).toFixed(1) + ' 倍 → ' +
+      (x.extra === 0 ? '追加不要' : isNaN(x.extra) ? '満充填の圧を入力' : '<b>追加 ' + x.extra + ' 本</b>（' + x.vol + ' L・満充填）');
+  });
+  b.className = 'banner ' + worst;
+  b.innerHTML = '<div class="icon">' + icon + '</div><div class="txt">' +
+    (judged ? '必要なボンベ（余裕 ' + mg + ' 倍）' : '携帯ボンベ あと約 ' + fmtMin(lim.min)) + '</div>' +
+    '<div class="sub" style="font-size:0.74rem;line-height:1.7">' + lines.join('<br>') +
+    (judged ? '' : '<br>移動時間を入れると、必要な本数を判定します') + '</div>';
+
+  var rows = [];
+  rows.push(['O2 消費', 'ECMO ' + r.e.toFixed(1) + '＋呼吸器 ' + r.vn.toFixed(1) + ' L/min']);
+  r.groups.forEach(function (x) {
+    rows.push(['<b>' + x.name + '</b>', '']);
+    rows.push(['使える量（× 係数 ' + sfac() + '）', isNaN(x.have) ? '—' : Math.round(x.have) + ' L']);
+    rows.push(['使用中の消費', x.cons.toFixed(1) + ' L/min']);
+    rows.push(['使える時間', isNaN(x.have) ? '—' : fmtMin(x.min)]);
+    if (x.need > 0) rows.push(['必要量（× 余裕 ' + mg + '）', Math.round(x.need * mg) + ' L']);
+    if (x.per > 0) rows.push(['満充填1本で使える量', Math.round(x.per) + ' L']);
+  });
+  d.innerHTML = rows.map(function (x) { return '<div class="kv"><span class="k">' + x[0] + '</span><span class="v">' + x[1] + '</span></div>'; }).join('');
+
+  var txt = (g('mode') === 'shared' ? g('pA') + 'MPa' : 'ECMO ' + g('pA') + 'MPa' + (g('vent') !== 'none' ? '／呼吸器 ' + g('pB') + 'MPa' : '')) + ' → 約' + fmtMin(lim.min);
+  r.groups.forEach(function (x) { if (x.extra > 0) txt += '／' + x.name + ' 追加' + x.extra + '本'; });
+  if (ambOn() && !isNaN(r.groups[r.groups.length - 1].have)) txt += '／救急車 ' + g('pAmb') + 'MPa';
+  S.gasLast = { min: lim.min, txt: txt };
+  save(); tickTimer();
+}
+function gasSummaryHTML() {
+  var r = gasResult(), t = '<span class="c-dim">未計算</span>';
+  if (r) {
+    var mg = num('margin'); if (isNaN(mg) || mg < 1) mg = 1;
+    r.groups.forEach(function (gp) { judge(gp, mg); });
+    var port = r.groups.filter(function (x) { return !x.amb; });
+    var m = Math.min.apply(null, port.map(function (x) { return x.min; }));
+    var ex = r.groups.reduce(function (a, x) { return a + (x.extra > 0 ? x.extra : 0); }, 0);
+    t = '約 ' + fmtMin(m) + (ex ? '・追加 ' + ex + ' 本' : '');
+  }
+  return '<div class="kv" style="margin-top:10px"><span class="k">🫧 O2ボンベ</span><span class="v">' + t +
+    ' <button class="hint-btn" onclick="go(\'gas\')">計算 ›</button></span></div>';
+}
+function timerToggle() { S.gas.t0 = g('t0') ? 0 : Date.now(); save(); tickTimer(); }
+function tickTimer() {
+  var el = document.getElementById('tEl'); if (!el) return;
+  var t0 = g('t0'), btn = document.getElementById('tBtn'), left = document.getElementById('tLeft');
+  btn.textContent = t0 ? '■ 停止' : '▶ 搬送開始';
+  if (!t0) { el.textContent = '—'; left.textContent = S.gasLast ? fmtMin(S.gasLast.min).replace(/（.*/, '') : '—'; left.className = 'val-md'; return; }
+  var sec = Math.floor((Date.now() - t0) / 1000);
+  el.textContent = Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2);
+  if (S.gasLast && isFinite(S.gasLast.min)) {
+    var lm = S.gasLast.min - sec / 60;
+    left.textContent = lm > 0 ? Math.floor(lm) + ' 分' : '0 分';
+    left.className = 'val-md ' + (lm < 10 ? 'c-red blink' : lm < 30 ? 'c-yellow' : 'c-green');
+  } else left.textContent = '—';
+}
+setInterval(tickTimer, 1000);
+
+/* ===== 紙様式の印刷（A4） ===== */
+var printSel = {}, printMode = 'blank';
+function openPrint(k) {
+  printSel = {};
+  if (k) printSel[k] = true; else { PHASES.forEach(function (p) { printSel[p.k] = true; }); printSel.inspect = true; }
+  drawPick(); document.getElementById('printDlg').hidden = false;
+}
+function closePrint() { document.getElementById('printDlg').hidden = true; }
+function drawPick() {
+  document.getElementById('printPick').innerHTML = PHASES.map(function (p) {
+    return '<span class="chip' + (printSel[p.k] ? ' on' : '') + '" onclick="printSel[\'' + p.k + '\']=!printSel[\'' + p.k + '\'];drawPick()">' + p.name + '</span>';
+  }).join('') + '<span class="chip' + (printSel.inspect ? ' on' : '') + '" onclick="printSel.inspect=!printSel.inspect;drawPick()">定期点検記録表</span>';
+}
+document.querySelectorAll('#printMode button').forEach(function (b) {
+  b.onclick = function () {
+    printMode = b.getAttribute('data-v');
+    document.querySelectorAll('#printMode button').forEach(function (x) { x.classList.toggle('on', x === b); });
+  };
+});
+function printSheets(html) {
+  document.getElementById('print').innerHTML = html;
+  document.body.classList.add('print-sheets');
+  setTimeout(function () { window.print(); }, 50);
+}
+window.addEventListener('afterprint', function () { document.body.classList.remove('print-sheets'); });
+function doPrint() {
+  var ks = PHASES.filter(function (p) { return printSel[p.k]; });
+  if (!ks.length && !printSel.inspect) { alert('区分を選んでください'); return; }
+  closePrint();
+  printSheets(ks.map(function (p) {
+    if (printMode === 'filled') {
+      var d = draft(p.k);
+      return sheetHTML(p, {
+        meta: d.meta, gas: p.gas ? S.gasLast : null,
+        flow: p.k === 'intro' && window.simLast ? flowSnap(d.meta.actualFlow) : null,
+        rows: allItems(p).map(function (it) { return { it: it, v: d.c[it.id] || '', note: d.note[it.id] || '' }; })
+      });
+    }
+    return sheetHTML(p, null);
+  }).join('') + (printSel.inspect ? inspectSheetHTML() : ''));
+}
+function printRec(id) {
+  var r = S.hist.filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  printSheets(sheetHTML(phase(r.k), {
+    meta: r.meta, gas: r.gas, flow: r.flow,
+    rows: r.rows.map(function (x) { return { it: { num: x.num, t: x.t, m: x.m, own: x.own }, v: x.v, note: x.note }; })
+  }));
+}
+/* 運用基準③ 定期点検記録表（点検の中身は各装置の取扱説明書に従う空欄の枠） */
+function inspectSheetHTML() {
+  var h = '<section class="sheet"><div class="sh-head"><h1><small>補助循環（ECMO）安全管理チェックリスト ── 安全管理基準（第三版）に基づく様式例</small>定期点検記録表（運用基準③）' +
+    '</h1><div class="fac">施設名：＿＿＿＿＿＿＿＿＿</div></div>';
+  h += '<table class="meta"><tr><td class="k">装置名・型式</td><td style="width:35%"></td><td class="k">管理番号</td><td style="width:35%"></td></tr>' +
+    '<tr><td class="k">点検周期</td><td style="font-size:8pt">（取扱説明書・施設規定による）</td><td class="k">記入開始日</td><td></td></tr></table>';
+  h += '<table class="chk"><thead><tr><th style="width:12%">点検日</th><th class="multi">外観<br>点検</th><th class="multi">作動<br>点検</th><th class="multi">機能<br>点検</th><th class="multi">性能<br>点検</th><th style="width:10%">結果</th><th style="width:11%">実施者</th><th style="width:11%">確認者</th><th>備考</th></tr></thead><tbody>';
+  for (var i = 0; i < 16; i++) h += '<tr><td>　／</td><td class="box">☐</td><td class="box">☐</td><td class="box">☐</td><td class="box">☐</td><td style="text-align:center;font-size:8pt">合 ・ 否</td><td></td><td></td><td></td></tr>';
+  h += '</tbody></table><div class="sh-foot">運用基準③「取扱説明書に準じて定期点検（外観点検、作動点検、機能点検、性能点検）を実施し、点検実施記録を保管すること」に対応する記録枠です。' +
+    '点検の内容・手順・周期は各装置の取扱説明書に従い、実施した点検の種類に ☑ を記入。否の場合は備考に対応を記入。<br>' + SRC + '。本表は基準をもとにした様式例です。</div></section>';
+  return h;
+}
+function sheetHTML(p, F) {
+  var multi = !F && p.cols > 1, nc = multi ? p.cols : 1, m = F ? F.meta : {}, staged = !F && p.stages;
+  var h = '<section class="sheet"><div class="sh-head"><h1><small>補助循環（ECMO）安全管理チェックリスト ── 安全管理基準（第三版）に基づく様式例</small>' + esc(p.title) +
+    '</h1><div class="fac">施設名：＿＿＿＿＿＿＿＿＿</div></div>';
+  h += '<table class="meta">';
+  if (multi) {
+    h += '<tr><td class="k">' + (p.k === 'standby' ? '装置名・番号' : 'ベッド') + '</td><td></td><td class="k">記入開始日</td><td></td></tr>';
+  } else {
+    h += '<tr><td class="k">日時</td><td>' + esc((m.when || '').replace('T', ' ')) + '</td><td class="k">' + (p.k === 'transport' ? '移動元→先' : (p.k === 'facility' ? '装置名・番号' : 'ベッド')) + '</td><td>' + esc(m.route || m.device || m.bed || '') + '</td></tr>';
+    h += '<tr><td class="k">実施者</td><td>' + esc(m.staff || '') + '</td><td class="k">確認者</td><td>' + esc(m.checker || '') + '</td></tr>';
+    if (p.k === 'transport') h += '<tr><td class="k">出発時刻</td><td>　　：</td><td class="k">到着時刻</td><td>　　：</td></tr>';
+  }
+  h += '</table><table class="chk"><thead><tr><th>No</th><th>確認項目</th><th>区分</th>';
+  if (multi) { for (var i = 0; i < nc; i++) h += '<th class="multi">' + p.colLabel + '<br>' + (p.colLabel === '時刻' ? '　：' : '　／') + '</th>'; }
+  else if (staged) { p.stages.forEach(function (st) { h += '<th class="multi">' + st + '</th>'; }); h += '<th>備考</th>'; }
+  else h += '<th>確認</th><th>備考</th>';
+  h += '</tr></thead><tbody>';
+
+  var cellsBlank = function (rmk) {
+    if (multi) { var s = ''; for (var i = 0; i < nc; i++) s += '<td class="multi"></td>'; return s; }
+    if (staged) return p.stages.map(function () { return '<td class="box">☐</td>'; }).join('') + '<td class="rmk">' + (rmk || '') + '</td>';
+    return '<td class="box">☐</td><td class="rmk">' + (rmk || '') + '</td>';
+  };
+  var findSrc = function (t) { var src = null; p.groups.forEach(function (g) { g.items.forEach(function (x) { if (x.t === t) src = x; }); }); return src; };
+  var rowHTML = function (it, v, note, filled) {
+    var cls = it.own ? '施設' : (it.m ? '必須' : '望ましい');
+    var mark = v === 'ok' ? '☑' : v === 'na' ? '<span style="font-size:8pt">該当なし</span>' : '☐';
+    var rmk = esc(note);
+    if (it.flow) rmk = filled && F.flow ? esc(flowText(F.flow)) + (rmk ? '<br>' + rmk : '') : (filled ? rmk : '予測　　／実測　　L/min');
+    return '<tr><td class="no">' + esc(it.own ? '追' : it.num) + (it.n ? '★' : '') + '</td><td class="tx">' + esc(it.t) + '</td><td class="cls">' + cls + '</td>' +
+      (filled ? '<td class="box">' + mark + '</td><td class="rmk">' + rmk + '</td>' : cellsBlank(rmk)) + '</tr>';
+  };
+  var span = multi ? 3 + nc : staged ? 4 + p.stages.length : 5;
+  if (F) {
+    var lastG = null;
+    F.rows.forEach(function (r) {
+      var src = r.it.own ? null : findSrc(r.it.t);
+      if (src && p.groups.length > 1) {
+        var gname = null; p.groups.forEach(function (g) { if (g.items.indexOf(src) >= 0) gname = g.g; });
+        if (gname !== lastG) { h += '<tr class="grp"><td colspan="' + span + '">' + esc(gname) + '</td></tr>'; lastG = gname; }
+      }
+      h += rowHTML(src || r.it, r.v, r.note, true);
+    });
+  } else {
+    p.groups.forEach(function (g) {
+      if (g.g) h += '<tr class="grp"><td colspan="' + span + '">' + esc(g.g) + '</td></tr>';
+      g.items.forEach(function (it) { h += rowHTML(it, '', '', false); });
+    });
+    (S.own[p.k] || []).forEach(function (o) { h += rowHTML({ own: true, t: o.t, m: true }, '', '', false); });
+    for (var b = 0; b < 2; b++) h += '<tr><td class="no">追</td><td class="tx" style="height:26px"></td><td class="cls">施設</td>' + cellsBlank() + '</tr>';
+  }
+  if (multi) {
+    h += '<tr class="sign"><td colspan="3" style="text-align:right;font-weight:700;font-size:8.5pt">実施者サイン</td>';
+    for (var j = 0; j < nc; j++) h += '<td class="multi"></td>';
+    h += '</tr>';
+  }
+  h += '</tbody></table>';
+  if (p.gas) {
+    var gl = F && F.gas;
+    h += '<div class="gasbox"><b>O2ボンベ確認（基準③）</b>　' +
+      (gl ? esc(gl.txt) : '携帯：ECMO用 ＿＿＿ MPa　呼吸器用 ＿＿＿ MPa　→　使用可能 約＿＿＿ 分（予定 ＿＿＿ 分）　予備 ＿＿ 本<br>救急車：＿＿＿ MPa → 使用可能 約＿＿＿ 分（乗車 ＿＿＿ 分）　□該当なし') +
+      '<br><span style="font-size:8pt">使える量 ≒ 内容積 × 圧(MPa) × 10 × 安全係数0.8／必要量 ＝ O2消費量 × 時間 × 1.1</span></div>';
+  }
+  var hasNew = p.groups.some(function (g) { return g.items.some(function (x) { return x.n; }); });
+  h += '<div class="sh-foot">' + (hasNew ? '★＝第三版で追加された項目。' : '') + '区分「必須」は基準文が「〜こと」、「望ましい」は「〜ことが望ましい」。' +
+    (multi ? '各列に' + p.colLabel + 'を記入し、確認したら ✓ を記入。' : staged ? '確認した時点の欄に ☑。その時点で該当しない欄は斜線。供給源の切替（⑦⑩）は出発時・到着時の両方で確認。' : '確認したら ☑、該当しない場合は「該当なし」と記入。') +
+    '<br>' + SRC + '。本表は基準をもとにした様式例です。施設マニュアルに合わせて改変して使用してください。</div></section>';
+  return h;
+}
+
+/* 起動 */
+showPage(S.page === 'safe' || S.page === 'gas' ? S.page : 'sim');
+/* index.html#blank → 全区分の白紙様式を印刷用に組み立てる（PDF化・確認用） */
+if (location.hash === '#blank') { document.getElementById('print').innerHTML = PHASES.map(function (p) { return sheetHTML(p, null); }).join('') + inspectSheetHTML(); document.body.classList.add('print-sheets'); }
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('service-worker.js').catch(function () {}); });
+}
 </script>
 </body>
 </html>
